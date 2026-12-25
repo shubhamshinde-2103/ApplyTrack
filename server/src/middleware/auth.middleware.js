@@ -8,7 +8,7 @@ import jwt from "jsonwebtoken";
                 message:"Access denied.No token provided"
             })
         }
-        if(!authHeader.startWith("Bearer") || !authHeader.split(" ")[1]){
+        if(!authHeader.startsWith("Bearer") || !authHeader.split(" ")[1]){
              return res.status(401).json({
         message: "Invalid token format"
         });
@@ -19,7 +19,8 @@ import jwt from "jsonwebtoken";
         next();
     } catch (error) {
         return res.status(401).json({
-            message:"Invalid or expired token"
+            message:"Invalid or expired token",
+            error: error.message
         })
     }
  }

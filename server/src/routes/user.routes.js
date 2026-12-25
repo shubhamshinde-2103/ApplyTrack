@@ -2,6 +2,7 @@ import express from "express";
 import User from "../models/user.model.js";
 import bcrypt from "bcryptjs";
 import jwt from "jsonwebtoken";
+import verifyToken from "../middleware/auth.middleware.js";
 
 const router = express.Router();
 
@@ -69,6 +70,28 @@ router.post("/login",async (req,res)=>{
             error: error.message
         });
     }
+})
+
+router.get("/me",verifyToken,async(req,res)=>{
+    try {
+        const user =await User.findById(req.user.id).select("-password");
+        if (!user) {
+                return res.status(404).json({
+                    message: "User not found"
+                });
+            }
+    
+            return res.status(200).json({
+                message: "User profile fetched successfully",
+                user
+            });
+    } catch (error) {
+        return res.status(500).json({
+            message: "Failed to fetch user profile",
+            error: error.message
+        });
+    }
+
 })
 
 export default router;
